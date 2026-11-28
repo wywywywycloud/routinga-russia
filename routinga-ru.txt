@@ -1,4 +1,7 @@
 default: proxy
+
+protocol(bittorrent)->direct
+
 # Google and YouTube: explicit exceptions for .ru domains
 domain(domain: google.ru, domain: youtube.ru) -> proxy
 
