@@ -1,27 +1,29 @@
 # RoutingA Russia
 
-A concise RoutingA profile for v2rayA: send the Russian domain category directly, send known exceptions through a proxy, and use **`default: proxy`** for everything else.
+A RoutingA profile for v2rayA. Russian domains and IPs generally go direct. Explicit exceptions and all remaining traffic use the proxy.
 
 **[Download the raw configuration](https://raw.githubusercontent.com/wywywywycloud/routinga-russia/main/routinga-ru.txt)** · [View the rules](routinga-ru.txt)
 
 ## Routing policy
 
-Rules are evaluated from top to bottom:
+The first matching rule wins.
 
-1. **Proxy exceptions:** domain suffixes from itdoginfo `Russia/inside` that overlap direct routes. They take priority over the Russian category.
-2. **Russian category → direct:** `geosite:category-ru` includes Russian domain zones, Yandex, VK/Mail, banks, government services, shops, and related CDNs.
-3. **Additional direct domains:** two entries from itdoginfo `Russia/outside`.
-4. **Local hostnames and LAN IPs → direct:** `geosite:private` and `geoip:private`, matching v2rayA's `global` preset.
-5. **Everything else → proxy.**
+1. Recognized BitTorrent traffic goes direct.
+2. The service and domain exceptions use the proxy. These include Google, YouTube, Telegram (including its listed IP ranges), WhatsApp, selected Russian services and the `.ua` zone.
+3. `geosite:category-ru`, `geoip:ru`, `1018213540.rsc.cdn77.org` and `bitrix.info` go direct.
+4. Local hostnames and LAN addresses go direct through `geosite:private` and `geoip:private`.
+5. Everything else uses `default: proxy`.
 
-Only exceptions that need to override direct routes are listed explicitly. Other `Russia/inside` domains already match `default: proxy`. The `.ua` exception also overrides Ukrainian domains included in the Russian category. Where the upstream inside and outside lists conflict, inside takes precedence; for example, `showip.net` uses the default proxy route.
+The [service overrides](routinga-ru.txt#L19) cover 46 suffixes outside `.ru` and `.su` for Yandex, Yango, VK, Mail, OK, Ozon and Wildberries. Four additional entries cover MAX and shared call and media endpoints (`max.ru`, `oneme.ru`, `calls.okcdn.ru`, `iv.okcdn.ru`). These rules apply even when a name resolves to a Russian IP.
+
+Each suffix matches the name itself and its subdomains. For example, `vk.com` and `id.vk.com` match the same rule. A name such as `notvk.com` continues to the next rule. A connection identified only by IP cannot use a domain override.
 
 `direct` uses the device's normal ISP connection. It provides a Russian exit IP only when that connection already exits in Russia.
 
 ## Requirements and installation
 
 - v2rayA with RoutingA support and a connected proxy available as `proxy`.
-- A v2fly-compatible `geosite.dat` containing **`category-ru`** and **`private`**, plus `geoip.dat` containing **`private`**. The exceptions were calculated against the source snapshot below.
+- A compatible `geosite.dat` with `category-ru`, `private` and the service categories in the profile, plus `geoip.dat` with `ru` and `private`.
 - For transparent traffic, enable traffic sniffing so the core can recognize domains when available.
 
 1. Export your existing rules if you want a backup.
@@ -33,11 +35,11 @@ Use the main RoutingA editor: a custom inbound's separate rule editor ignores `d
 
 ## Updates and scope
 
-This is a **static snapshot dated September 27, 2026**. It does not download or refresh lists automatically. Refresh the exceptions whenever you update the category: its membership can change.
+This file is a static profile. Review the exceptions when updating geodata, as the categories can change.
 
-The policy follows domain lists rather than testing live availability. Since `category-ru` includes entire domain zones, a newly blocked Russian domain can go direct until it is added as an exception. To override it, add `domain(domain: example.ru) -> proxy` above the category rule.
+To override both domain and IP routing, place a rule such as `domain(domain: example.ru) -> proxy` above the first IP rule.
 
-There is no `geoip:ru` rule. Traffic without a recognized domain uses the direct route if its destination matches `geoip:private`; otherwise it falls back to the proxy. With `IPOnDemand`, the private-IP rule can also match an IP resolved from a domain. Explicit proxy exceptions remain above the private rules. Built-in v2rayA rules added before user rules retain their priority.
+With `IPOnDemand`, the core can resolve names to evaluate IP rules. Built-in v2rayA rules added before user rules retain their priority.
 
 ## Sources and validation
 
@@ -46,9 +48,9 @@ There is no `geoip:ru` rule. Traffic without a recognized domain uses the direct
 | [v2fly/domain-list-community: category-ru](https://github.com/v2fly/domain-list-community/blob/bcea25493ed28c387660fe49ce1ceb242d2efca0/data/category-ru) | `bcea25493ed28c387660fe49ce1ceb242d2efca0` | 2026-09-25 |
 | [itdoginfo/allow-domains: Russia/inside](https://github.com/itdoginfo/allow-domains/blob/949e4dee2e5285156755884994b6b6c1659828b4/Russia/inside-raw.lst) and [Russia/outside](https://github.com/itdoginfo/allow-domains/blob/949e4dee2e5285156755884994b6b6c1659828b4/Russia/outside-raw.lst) | `949e4dee2e5285156755884994b6b6c1659828b4` | 2026-09-21 |
 
-The profile passed the actual **RoutingA v1.0.2** parser: 12 explicit rules and one final `default: proxy`. The proxy exceptions and Russian-category rules are unchanged from the original audited profile. The local-domain and LAN-IP rules use the same expressions as v2rayA's `global` preset.
+The service overrides were cross-checked against the [Yandex](https://github.com/v2fly/domain-list-community/blob/2c22408bf551d648cad456c14499ca7a508e8952/data/yandex), [Mail and VK](https://github.com/v2fly/domain-list-community/blob/2c22408bf551d648cad456c14499ca7a508e8952/data/mailru-group) and [e-commerce](https://github.com/v2fly/domain-list-community/blob/2c22408bf551d648cad456c14499ca7a508e8952/data/category-ecommerce-ru) lists.
 
-The parser check validates configuration syntax. It does not verify the geodata installed on your device, live LAN routing, or reachability through your ISP.
+The profile passed 156 TCP routing checks on an isolated OpenWrt 25.12.5 VM running v2rayBLISC 2026.12.25-r2. The tests saved the file through the v2rayA API and used the rule-based SOCKS port with controlled DNS and separate direct and proxy receivers. They covered all 50 suffixes, subdomains, near misses, Russian and foreign IPs, LAN traffic and Telegram IPv4 and IPv6 ranges. Public service availability depends on your network.
 
 ## License and attribution
 
