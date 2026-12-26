@@ -16,6 +16,33 @@ domain(geosite:spotify, geosite:netflix) -> proxy
 # WhatsApp domains and their subdomains
 domain(domain: whatsapp.com, domain: whatsapp.net, domain: wa.me) -> proxy
 
+# Yandex and Yango
+domain(domain: yandex.com, domain: yandex.net, domain: yandex.by) -> proxy
+domain(domain: yandex.kz, domain: yandex.uz, domain: yandex.com.tr) -> proxy
+domain(domain: yandex.cloud, domain: yandexcloud.net, domain: yndx.net) -> proxy
+domain(domain: yastatic.net, domain: yastat.net, domain: ya.cc) -> proxy
+domain(domain: yandex.taxi, domain: yandexgo.com, domain: yango.taxi) -> proxy
+domain(domain: yango.com, domain: yango-tech.com) -> proxy
+
+# VK, Mail and OK
+domain(domain: vk.com, domain: vk.me, domain: vk.cc) -> proxy
+domain(domain: vkontakte.com, domain: vk.company, domain: vk.team) -> proxy
+domain(domain: vkmessenger.com, domain: vkmessenger.app, domain: vk-apps.com) -> proxy
+domain(domain: userapi.com, domain: vk-cdn.net, domain: vk-cdn.me) -> proxy
+domain(domain: vk-portal.net, domain: vkcache.com, domain: vkcdnservice.com) -> proxy
+domain(domain: vkuser.net, domain: vkuseraudio.com, domain: vkuseraudio.net) -> proxy
+domain(domain: vkuserlive.com, domain: vkuserlive.net) -> proxy
+domain(domain: vkuservideo.com, domain: vkuservideo.net) -> proxy
+domain(domain: mycdn.me, domain: ok.me) -> proxy
+
+# Ozon and Wildberries
+domain(domain: ozon.app, domain: ozon.com, domain: ozonusercontent.com) -> proxy
+domain(domain: wbstatic.net, domain: wbcontent.net) -> proxy
+
+# MAX messenger and its call and media endpoints
+domain(domain: max.ru, domain: oneme.ru) -> proxy
+domain(domain: calls.okcdn.ru, domain: iv.okcdn.ru) -> proxy
+
 # Telegram IPv4 ranges, regardless of geolocation
 ip("91.108.56.0/22", "91.108.4.0/22", "91.108.8.0/22") -> proxy
 ip("91.108.16.0/22", "91.108.12.0/22", "149.154.160.0/20") -> proxy
